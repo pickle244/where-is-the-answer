@@ -1,0 +1,30 @@
+# Benchmark construction config. Build with:
+#   python -m src.data.build_benchmark --config configs/benchmark.yaml
+
+seed: 153
+
+squad:
+  url: https://rajpurkar.github.io/SQuAD-explorer/dataset/dev-v1.1.json
+  path: data/raw/dev-v1.1.json
+
+output_dir: data/processed
+
+# Number of SQuAD questions (at most one per gold paragraph).
+num_questions: 200
+# Skip questions whose gold paragraph is longer than this (tokens).
+max_gold_tokens: 400
+
+# Token budget for the documents block (instruction + question not included).
+context_lengths: [2048, 4096, 8192, 16384]
+# Position of the gold passage as a fraction of document slots (0 = first, 1 = last).
+positions: [0.0, 0.25, 0.5, 0.75, 1.0]
+# Share of the non-gold token budget filled with real SQuAD distractor passages;
+# the rest is low-information filler text. 1.0 = all distractors, 0.0 = all filler.
+distractor_ratios: [0.0, 0.5, 1.0]
+# Extra conditions per question: no context at all, and the gold passage alone.
+baselines: [closed_book, gold_only]
+
+# Budgets are enforced against the MAX count over these tokenizers.
+tokenizers:
+  qwen: Qwen/Qwen2.5-7B-Instruct
+  llama: unsloth/Llama-3.1-8B-Instruct   # ungated copy of Meta's Llama-3.1 tokenizer
